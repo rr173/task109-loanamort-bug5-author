@@ -216,7 +216,7 @@ func (s *Store) ListLoans(ctx context.Context, tx *sql.Tx, f loan.ListLoansFilte
 // immutable.
 func (s *Store) UpdateLoan(ctx context.Context, tx *sql.Tx, l *loan.Loan) error {
 	_, err := tx.ExecContext(ctx,
-		`UPDATE loans SET current_rate_micro=?, current_payment=?, term_periods=?, status=? WHERE loan_id=?`,
+		`UPDATE loans SET current_rate_micro=?, current_payment=?, term_periods=?, status=? WHERE loan_id=? AND status IN ('active','closed','canceled')`,
 		l.CurrentRateMicro, l.CurrentPayment, l.TermPeriods, l.Status, l.LoanID,
 	)
 	return err

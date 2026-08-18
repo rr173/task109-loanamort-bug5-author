@@ -304,7 +304,7 @@ func (s *Service) loadState(ctx context.Context, tx *sql.Tx, id string) (LoanSta
 	if len(remaining) > 0 {
 		st.NextPayment = remaining[0].Payment
 	}
-	if paid >= l.TermPeriods {
+	if outstanding <= 0 || paid >= l.TermPeriods {
 		st.FullyPaid = true
 	}
 	return st, nil
@@ -669,6 +669,7 @@ func (s *Service) Prepay(ctx context.Context, loanID string, req PrepayRequest) 
 			}
 		}
 		if newOutstanding <= 0 {
+			l.Status = StatusClosed
 			l.CurrentPayment = 0
 		}
 		return s.store.UpdateLoan(ctx, tx, &l)
